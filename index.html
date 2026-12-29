@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Button</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  body { font-family: "Segoe UI", sans-serif; margin: 16px; }
+  button { width: 100%; padding: 12px; font-size: 16px; background: #107c41; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<button id="start" disabled>Skript ausführen</button>
+<p id="status" role="status">Wird geladen …</p>
+<script>
+const button = document.getElementById("start");
+const statusText = document.getElementById("status");
+
+// HIER steht, was beim Klick passiert
+async function meinSkript(context) {
+  const sheet = context.workbook.worksheets.getActiveWorksheet();
+  const cell = sheet.getRange("A1");
+  cell.values = [["Hallo!"]];
+  cell.format.fill.color = "#FFF2CC";
+  await context.sync();
+}
+
+Office.onReady(() => {
+  button.disabled = false;
+  statusText.textContent = "Bereit.";
+  button.addEventListener("click", async () => {
+    try {
+      await Excel.run(meinSkript);
+      statusText.textContent = "Erledigt.";
+    } catch (error) {
+      statusText.textContent = "Fehler: " + error.message;
+    }
+  });
+});
+</script>
+</body>
+</html>

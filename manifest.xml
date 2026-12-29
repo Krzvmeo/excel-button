@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
+  <Id>08db2617-a35c-4bf2-9eff-a6f8537537cf</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Joshi</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="Mein Button"/>
+  <Description DefaultValue="Button fuer die Schularbeit"/>
+  <IconUrl DefaultValue="https://Krzvmeo.github.io/excel-button/icon.png"/>
+  <HighResolutionIconUrl DefaultValue="https://Krzvmeo.github.io/excel-button/icon.png"/>
+  <SupportUrl DefaultValue="https://Krzvmeo.github.io/excel-button/index.html"/>
+  <Hosts><Host Name="Workbook"/></Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://Krzvmeo.github.io/excel-button/index.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>
