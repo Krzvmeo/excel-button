@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Button</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  body { font-family: "Segoe UI", sans-serif; margin: 16px; }
+  button { width: 100%; padding: 12px; font-size: 16px; background: #107c41; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<button id="start" disabled>Teilnehmer speichern</button>
+<p id="status" role="status">Wird geladen …</p>
+<script>
+const button = document.getElementById("start");
+const statusText = document.getElementById("status");
+let laeuft = false;
+
+async function meinSkript(context) {
+  const eingabe = context.workbook.worksheets.getItem("Neuer Teilnehmer");
+  const ziel = context.workbook.worksheets.getItem("Teilnehmer Informationen");
+  const quelle = eingabe.getRange("B3:B10");
+  const zeilen = ziel.tables.getItemAt(0).getDataBodyRange();
+  quelle.load("values");
+  zeilen.load("values");
+  await context.sync();
+
+  const werte = quelle.values.map(z => z[0]);
+  if (werte.some(w => w === "")) throw new Error("Bitte alle Felder ausfüllen.");
+
+  const zielZeile = zeilen.values.findIndex(z => z[0] === "");
+  if (zielZeile === -1) throw new Error("Tabelle ist voll.");
+
+  zeilen.getCell(zielZeile, 0).getResizedRange(0, 7).values = [werte];
+  quelle.clear(Excel.ClearApplyTo.contents);
+  await context.sync();
+}
+
+async function ausfuehren() {
+  if (laeuft) return;
+  laeuft = true;
+  statusText.textContent = "Läuft …";
+  try {
+    await Excel.run(meinSkript);
+    statusText.textContent = "Teilnehmer gespeichert.";
+  } catch (error) {
+    statusText.textContent = "Fehler: " + error.message;
+  }
+  laeuft = false;
+}
+
+// Zelle D3 sieht aus wie ein Button und reagiert auf Klicks
+async function zellenButtonEinrichten() {
+  await Excel.run(async (context) => {
+    const sheet = context.workbook.worksheets.getItem("Neuer Teilnehmer");
+    const cell = sheet.getRange("D3");
+    cell.values = [["\u25B6 Speichern"]];
+    cell.format.fill.color = "#107C41";
+    cell.format.font.color = "#FFFFFF";
+    cell.format.font.bold = true;
+    cell.format.horizontalAlignment = "Center";
+    cell.format.columnWidth = 90;
+    sheet.onSingleClicked.add(async (event) => {
+      if (event.address.split("!").pop() === "D3") await ausfuehren();
+    });
+    await context.sync();
+  });
+}
+
+Office.onReady(async () => {
+  button.addEventListener("click", ausfuehren);
+  button.disabled = false;
+  try {
+    await zellenButtonEinrichten();
+    statusText.textContent = "Bereit.";
+  } catch (error) {
+    statusText.textContent = "Zelle D3 konnte nicht eingerichtet werden: " + error.message;
+  }
+});
+</script>
+</body>
+</html>
